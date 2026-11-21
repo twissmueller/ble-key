@@ -53,7 +53,7 @@ JACK_Z = enc.FLOOR + _V.jack_z                       # jack axis above the base'
 NUT_OUT = enc.JACK.nut_t + 0.5                       # ring nut plus the thread beyond it (2.5)
 NUT_D = enc.JACK.nut_d
 USB_Z = enc.FLOOR + _V.board_z + (enc.USB_Z0 + enc.USB_Z1) / 2   # USB-C centre above the underside
-LED_X = enc.WALL + _V.inner_l - enc.LED_DX           # light holes, from the jack end face
+RESET_X = enc.WALL + _V.inner_l - enc.RESET_DX       # reset hole, from the jack end face
 
 # --- 3.5 mm stereo plug: Rean NYS231, metal, handle left on (docs/TZ_NYS231.pdf) ---------------
 # 39.0 long overall, body Ø 9.0, cable hole Ø 4.5 (dimensioned); shaft and body lengths are taken

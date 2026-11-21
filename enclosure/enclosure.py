@@ -156,10 +156,11 @@ CSK_D = 4.6         # 90° countersink for 2.2 mm countersunk screws (DIN 7982, 
 LIP_T = 1.0
 LIP_H = 2.0
 
-# Status LEDs beside the USB receptacle (measured from Seeed's photos), as light holes in the lid.
-LED_DX = 3.6                                # from the USB wall
-LED_Y = PCB_W / 2 - 2.8
-LED_HOLE = 1.6
+# Reset button (R) beside the USB receptacle, on the U.FL side (+y), from Seeed's STEP model: one
+# hole in the lid over it, wide enough for a 2 or 2.5 mm Allen key to press it.
+RESET_DX = 1.57                             # from the USB wall
+RESET_Y = 5.93
+RESET_HOLE = 3.5
 
 
 @dataclass(frozen=True)
@@ -624,10 +625,10 @@ def lid(v: Variant):
                 Cone(SCREW_D / 2, CSK_D / 2, (CSK_D - SCREW_D) / 2,
                      align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
 
-        # light holes over the two status LEDs
-        for sy in (-1, 1):
-            with Locations((L - LED_DX, sy * LED_Y, H + LID)):
-                Cylinder(LED_HOLE / 2, LID, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
+        # hole over the reset button, through the plate and the lip it overlaps
+        with Locations((L - RESET_DX, RESET_Y, H + LID)):
+            Cylinder(RESET_HOLE / 2, LID + LIP_H, align=(Align.CENTER, Align.CENTER, Align.MAX),
+                     mode=Mode.SUBTRACT)
     return p.part
 
 

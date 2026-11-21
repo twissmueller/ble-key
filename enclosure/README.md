@@ -126,7 +126,8 @@ the limit) and tape the cell to the floor; it has 0.5 mm of play up to the frame
 Both XIAO cases fit either board: the two share the outline, board thickness and USB-C position
 (checked against Seeed's STEP models, `vendor/XIAO-ESP32S3 v2.step` and
 `vendor/nrf/XIAO-nRF52840 v15.step`), and the lid's two hold-down ribs sit on bare board on both.
-The light holes are placed for the ESP32-S3's LEDs; on the nRF52840 they are not verified.
+The lid has one hole, 3.5 mm, over the reset button, for a 2 or 2.5 mm Allen key; it is centred on the
+ESP32-S3's button and still covers the nRF52840's, which sits 0.4 mm away.
 
 ## Add-ons: foot pedal and hand switch (draft)
 
@@ -164,7 +165,7 @@ Cherry-MX-style switch that clips into the deck. A compression spring under each
 posts beside each switch take the foot's force once the switch is pressed. The Modular slides onto a fixed plug, as into the hand switch: the toe block has a
 roofed tunnel, open on the pedal's right side (a 31 mm bridge when printing). The Modular goes in
 jack end first and stands 8 mm out of the side, enough to grip it and pull it out again; USB-C and
-the two light holes stay outside. The plug lies in a cradle that is open to the top: a U-shaped
+the reset hole stay outside. The plug lies in a cradle that is open to the top: a U-shaped
 1 mm lip in front that its body rests on, two shoulders behind its end, the wires going down
 between them. A lid (`ble-key-pedal-plug-lid`) closes the cradle from above and its tongue holds
 the plug down, with four countersunk 2.2 × 6.5 screws, the Modular's lid screws. The wires run in channels under the deck, closed by the bottom cover (seven countersunk 2.2 × 6.5 screws,
@@ -189,7 +190,7 @@ switches' plate: two 14 mm cut-outs, thinned from below to the 1.5 mm the clips 
 for standard 18 mm keycaps, with arrows beside them. The switches snap into the lid from above
 before it goes on; the bay is deep enough (8.5 mm below the lid's top) for their bodies and pins, and
 the lid holds the plug down. Until 2026-11-16 the hand switch used 12 × 12 mm tactile buttons; MX
-switches last longer, feel like the pedal, take bought keycaps and leave one switch type to stock. The USB-C end and the two light holes stay free. The sleeve prints standing on its end block,
+switches last longer, feel like the pedal, take bought keycaps and leave one switch type to stock. The USB-C end and the reset hole stay free. The sleeve prints standing on its end block,
 the lid top down, both without supports.
 
 **Fasteners, kept to two kinds across the add-ons:** countersunk self-tapping 2.2 × 6.5 (DIN 7982),
