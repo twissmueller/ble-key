@@ -234,3 +234,34 @@ To check on the real parts: the switch's size (`SW_*`, assumed), the flexure sti
 instead of the switch's own spring (KM4CFT, PY2AGO), a force-sensing pressure paddle with no moving
 parts (Red Summit RF's homebrew one, needs firmware), a shorter plug than the NYS231 (saves about
 15 mm of length).
+
+## BLE Paddle, compact (draft)
+
+`compact.py` builds the paddle as its own device, without the Modular and without a plug: XIAO
+nRF52840, LP-552035 cell and the printed dual-lever paddle in one shell. The switches are wired
+straight to D1 (dit), D2 (dah) and GND, the pins the jack uses, so the firmware stays the same.
+
+```bash
+.venv/bin/python compact.py           # out/paddle-compact-fdm/
+.venv/bin/python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
+```
+
+**Status: first draft, 2026-12-06, not printed.** Body 68.0 × 32.4 × 18.1 mm, 80 mm long with the
+levers, 83.6 × 36.0 × 21.6 mm closed with the cap (the paddle block with the Modular is
+142.6 × 38.8 × 33.0 mm).
+
+- **Shell:** the cell lies on the floor at the back, in a tunnel under a deck printed with the
+  shell (a 21.3 mm bridge). It slides in from the paddle chamber before the levers go in. The XIAO
+  sits on two rails on the deck, USB-C through the back wall; a window in the deck under the board
+  takes the cell's lead to the BAT pads. Two magnet pockets under the chamber.
+- **Levers:** the same principle as in the paddle block, one print with anchor, 1 mm flexure
+  blades, bar and spine with two right-angle 6 × 6 tactile switches. At rest the levers are 1.5 mm
+  off the buttons; the adjusting screw (2.2 × 6.5, countersunk, in a boss on each lever) closes that
+  to 0.5 mm when fully in.
+- **Lid:** two screws at the back (columns on the solid strips beside the cell), a tab at the front
+  that slides under a lip in the front wall; two ribs hold the board down, reset hole, dot and dash
+  over the levers.
+- **Cap** slides over the levers with two detent bumps. USB-C stays free, so it charges closed.
+
+Open: switch size (`SW_*`), flexure feel, the deck's bridge, how the battery-sense dividers of
+`BATTERY.md` fit on the deck (not drawn yet), the board's hold-down without snap lips.
