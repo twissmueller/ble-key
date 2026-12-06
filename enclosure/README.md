@@ -246,8 +246,8 @@ straight to D1 (dit), D2 (dah) and GND, the pins the jack uses, so the firmware 
 .venv/bin/python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
 ```
 
-**Status: first draft, 2026-12-06, not printed.** Body 70.0 × 32.4 × 18.1 mm, 82 mm long with the
-levers, 85.6 × 36.0 × 21.6 mm closed with the cap (the paddle block with the Modular is
+**Status: first draft, 2026-12-06, not printed.** Body 70.0 × 31.6 × 18.1 mm, 82 mm long with the
+levers, 85.6 × 35.2 × 21.6 mm closed with the cap (the paddle block with the Modular is
 142.6 × 38.8 × 33.0 mm).
 
 - **Shell:** the cell lies on the floor at the back, in a tunnel under a deck printed with the
@@ -256,13 +256,24 @@ levers, 85.6 × 36.0 × 21.6 mm closed with the cap (the paddle block with the M
   takes the cell's lead to the BAT pads. Two pockets for 6 × 2 mm magnets in the underside, under
   the chamber (metal tables, leg plates); the slots in the long sides are the cap's detent grooves.
 - **Levers:** the same principle as in the paddle block, one print with anchor, 1 mm flexure
-  blades, bar and spine with two right-angle 6 × 6 tactile switches. At rest the levers are 1.5 mm
+  blades, bar and spine with two standard 6 × 6 × 4.3 mm THT tactile switches (Omron B3F-1000 type,
+  e.g. voelkner W26296), lying on their sides, buttons outwards, legs bent down through slots in
+  the spine's web into the floor groove. At rest the levers are 1.4 mm
   off the buttons; the adjusting screw (2.2 × 6.5, countersunk, in a boss on each lever) closes that
-  to 0.5 mm when fully in.
+  to 0.4 mm when fully in.
 - **Lid:** four countersunk 2.2 × 6.5 screws, one in each corner, as on the other cases; the front
   columns stand outside the levers, in front of the adjusting screws. Two ribs hold the board down, reset hole, dot and dash
   over the levers.
 - **Cap** slides over the levers with two detent bumps. USB-C stays free, so it charges closed.
+
+**Wiring:** the levers carry no wire; they only press. The two tactile switches sit fixed in the
+spine between them. Each switch: one leg to GND, the other to D1 (left lever, dit) or D2 (right
+lever, dah); GND can loop from one switch to the other. The wires leave the switches downwards into
+a groove in the floor, run back under bar and anchor, split to both sides and go up through a slot
+in the front face of the deck block, beside the cell, onto the deck: D1 and D2 up the side with
+D0–D6, GND up the other. On the deck they run between the wall and the board's side rails to the
+pads. The cell's lead goes to the BAT pads through the deck window. View:
+`out/addons-views/paddle-compact-wiring-*.png`.
 
 Open: switch size (`SW_*`), flexure feel, the deck's bridge, how the battery-sense dividers of
 `BATTERY.md` fit on the deck (not drawn yet), the board's hold-down without snap lips.

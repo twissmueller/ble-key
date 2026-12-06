@@ -6,8 +6,8 @@ uses, so the BLE Key firmware runs unchanged.
 
 Layout, front (-x) to back (+x):
 - front: the paddle chamber. One printed part (`ble-key-paddle-compact-levers`): anchor, two levers
-  on 1 mm flexure blades, bar, centre spine with two right-angle 6 x 6 tactile switches back to
-  back; each lever presses its switch through a 2.2 x 6.5 screw that sets the contact spacing.
+  on 1 mm flexure blades, bar, centre spine with two standard 6 x 6 x 4.3 tactile switches lying on
+  their sides, back to back; each lever presses its switch through a 2.2 x 6.5 screw that sets the contact spacing.
 - back: the cell lies on the floor in a tunnel under a deck that is printed with the shell (a 24 mm
   bridge); the XIAO sits on the deck with its USB-C in the back wall. A window in the deck lets
   the cell's lead up to the BAT pads.
@@ -18,7 +18,7 @@ Layout, front (-x) to back (+x):
     python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
 
 Frame: x = 0 at the back wall's inside face, the paddle points to -x; z = 0 on the floor's top.
-Bought parts whose sizes are assumed, not measured: SW_* (tactile switch), magnets.
+Bought parts whose sizes are taken from the type's datasheet, not measured: SW_* (tactile switch), magnets.
 """
 
 import sys
@@ -50,8 +50,11 @@ ZT = USB_TOP + 0.6                         # inside top = lid's underside
 Z1 = ZT + LID_T
 Z0 = -FLOOR
 
-# --- tactile switch, right-angle 6 x 6 (assumed) --------------------------------------------------
-SW_W, SW_H, SW_D, SW_BTN = 6.0, 6.0, 3.8, 1.5
+# --- tactile switch: standard 6 x 6 x 4.3 THT (Omron B3F-1000 type; voelkner W26296), lying on its
+# side in the spine, button outwards; its four legs (6.5 x 4.5) are bent down into slots in the web
+SW_W, SW_H, SW_D, SW_BTN = 6.0, 6.0, 3.5, 0.8
+WEB = 1.0                                  # half the spine's web between the two switches
+LEG_X = 6.5 / 2                            # legs at +-3.25 along x from the switch centre
 
 # --- paddle ---------------------------------------------------------------------------------------
 PAD = 0.8
@@ -59,8 +62,8 @@ ZI = PAD
 LEV_H = 11.0
 ZM = ZI + LEV_H / 2
 LEV_T = 3.0
-SPINE_Y = 0.3 + SW_D
-LEV_Y = 0.4 + SW_D + SW_BTN + 1.5          # lever's inner face: 1.5 mm to the button; the screw closes it to 0.5
+SPINE_Y = WEB + SW_D
+LEV_Y = WEB + SW_D + SW_BTN + 1.5          # lever's inner face: 1.5 mm to the button; the screw closes it to 0.5
 BOSS_R, BOSS_T = 2.6, 2.5
 YI = LEV_Y + LEV_T + BOSS_T + 1.5          # inside half width (14.5)
 YO = YI + W
@@ -75,6 +78,7 @@ X_FRONT = X_CH0 - W
 LEV_OUT = 12.0
 X_TIP = X_FRONT - LEV_OUT
 BAR_Y, BAR_H = 2.5, 3.5
+CH_Y = 12.5                                # wire slots beside the cell's tunnel (it ends at 10.65)
 ANC_SCREWS = [((X_ANC0 + X_ANC1) / 2, sy * 4.0) for sy in (-1, 1)]
 CBORE_D = 4.8
 SLOT_GAP = 1.0
@@ -84,7 +88,7 @@ SLOT_GAP = 1.0
 # levers' reach, in front of the adjusting screws' bosses; the back ones on the solid strips beside
 # the cell's tunnel, behind the board.
 COL_R = 2.4
-COL_Y = YI - 1.4
+COL_Y = max(YI - 1.4, TUN_W / 2 + COL_R + 0.3)
 LID_SCREWS = [(x, sy * COL_Y) for x in (X_CH0 + COL_R - 0.4, -COL_R + 0.4) for sy in (-1, 1)]
 
 # --- cap ------------------------------------------------------------------------------------------
@@ -135,6 +139,15 @@ def body():
         # wire groove from the switches under the spine and bar to the anchor, then up its side
         with Locations(((X_SP0 + X_ANC1) / 2, 0, PAD)):
             Box(X_ANC1 - X_SP0, 3.0, PAD + 1.0, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
+        # from the groove's end, one branch to each side under the anchor, then up a slot in the front
+        # face of the deck block beside the cell's tunnel onto the deck: D1/D2 go up one side, GND the
+        # other (the XIAO has D0-D6 on one long edge, GND on the other). On the deck the wires run
+        # between the wall and the board's side rails to the pads.
+        for sy in (-1, 1):
+            with Locations((X_ANC1 - 1.5, sy * (CH_Y + 0.1) / 2, PAD)):
+                Box(3.0, CH_Y + 0.1, PAD + 1.0, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
+            with Locations((X_ANC1 + 1.5, sy * CH_Y, -1.0)):
+                Box(3.0 + 0.5, 3.0, DECK_Z + 1.1, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
         # pilots for the anchor's screws
         for x, y in ANC_SCREWS:
             with Locations((x, y, PAD)):
@@ -196,9 +209,13 @@ def paddle_part():
         with Locations(((X_SP0 + X_SP1) / 2, 0, ZI)):
             Box(X_SP1 - X_SP0, 2 * SPINE_Y, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
         for sy in (-1, 1):
-            with Locations((X_SW, sy * (0.3 + SW_D / 2 + 0.1), ZI - 0.1)):
+            with Locations((X_SW, sy * (WEB + SW_D / 2 + 0.1), ZI - 0.1)):
                 Box(SW_W + 0.3, SW_D + 0.21, ZM + SW_H / 2 + 0.15 - ZI + 0.1,
                     align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+            # slots in the web for the legs, bent straight down into the floor's groove
+            for lx in (-LEG_X, LEG_X):
+                with Locations((X_SW + lx, sy * WEB / 2, ZI - 0.1)):
+                    Box(1.0, WEB + 0.02, ZM + 2.25 + 0.5 - ZI + 0.1, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
             with Locations(Location((X_SW, sy * (LEV_Y + LEV_T / 2 + BOSS_T / 2), ZM), (90, 0, 0))):
                 Cylinder(enc.PILOT_D / 2, LEV_T + BOSS_T + 0.2, mode=Mode.SUBTRACT)
             with Locations(Location((X_SW, sy * (LEV_Y + LEV_T + BOSS_T), ZM), (-90 * sy, 0, 0))):
@@ -235,10 +252,10 @@ def cap():
 def stand_ins():
     with BuildPart() as sw:
         for sy in (-1, 1):
-            with Locations((X_SW, sy * (0.3 + SW_D / 2 + 0.1), ZM)):
+            with Locations((X_SW, sy * (WEB + SW_D / 2 + 0.1), ZM)):
                 Box(SW_W, SW_D, SW_H)
-            with Locations(Location((X_SW, sy * (0.4 + SW_D + SW_BTN / 2), ZM), (90, 0, 0))):
-                Cylinder(1.7, SW_BTN)
+            with Locations(Location((X_SW, sy * (WEB + 0.1 + SW_D + SW_BTN / 2), ZM), (90, 0, 0))):
+                Cylinder(1.75, SW_BTN)
     with BuildPart() as cell:
         with Locations((-SLACK - CELL_L / 2, 0, 0)):
             Box(CELL_L, CELL_W, CELL_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -257,8 +274,8 @@ def main():
     sw, cell, board = stand_ins()
     a.check("compact", {"body": b, "lid": l, "levers": pd}, {"switches": sw, "cell": cell, "board": board})
     a.check("compact-capped", {"cap": cp}, {"body": b, "lid": l, "levers": pd})
-    gap = (LEV_Y + LEV_T + BOSS_T - 6.5) - (0.4 + SW_D + SW_BTN)
-    print(f"contact gap: {LEV_Y - (0.4 + SW_D + SW_BTN):.2f} mm at rest without screw, "
+    gap = (LEV_Y + LEV_T + BOSS_T - 6.5) - (WEB + 0.1 + SW_D + SW_BTN)
+    print(f"contact gap: {LEV_Y - (WEB + 0.1 + SW_D + SW_BTN):.2f} mm at rest without screw, "
           f"{gap:.2f} mm with the screw fully in")
     a.save(b, out, "ble-key-paddle-compact-body")
     a.save(l, out, "ble-key-paddle-compact-lid", flip=lambda s: s.rotate(Axis.X, 180))
