@@ -11,7 +11,7 @@ Layout, front (-x) to back (+x):
 - back: the cell lies on the floor in a tunnel under a deck that is printed with the shell (a 24 mm
   bridge); the XIAO sits on the deck with its USB-C in the back wall. A window in the deck lets
   the cell's lead up to the BAT pads.
-- lid over everything, four countersunk 2.2 x 6.5 screws, two ribs press the board down, reset hole.
+- lid over everything, four countersunk 2.2 x 6.5 screws (one per corner), two ribs press the board down, reset hole.
 - front cap slides over the levers for transport (detent bumps); then the block is closed.
 
     python compact.py           # out/paddle-compact-fdm/
@@ -70,7 +70,7 @@ BLADE_T, BLADE_L = 1.0, 7.0
 X_LEV1 = X_ANC0 - BLADE_L
 X_SW = X_LEV1 - 8.0
 X_SP0, X_SP1 = X_SW - 4.0, X_SW + 4.0
-X_CH0 = X_SP0 - 2.0                        # chamber's front end
+X_CH0 = X_SP0 - 4.0                        # chamber's front end: room for the lid's front corner columns
 X_FRONT = X_CH0 - W
 LEV_OUT = 12.0
 X_TIP = X_FRONT - LEV_OUT
@@ -80,11 +80,12 @@ CBORE_D = 4.8
 SLOT_GAP = 1.0
 
 # --- lid --------------------------------------------------------------------------------------------
-# Two screws at the back, in columns on the solid strips beside the cell's tunnel; at the front a
-# tab on the lid slides under a lip in the front wall (no room for columns beside the levers).
-COL_R = 1.6
-LID_SCREWS = [(-TUN_L / 2, sy * (YI - 1.9)) for sy in (-1, 1)]
-TAB_L, TAB_H = 2.5, 1.2
+# Four screws, one in each corner, as on the other cases. The front columns stand outside the
+# levers' reach, in front of the adjusting screws' bosses; the back ones on the solid strips beside
+# the cell's tunnel, behind the board.
+COL_R = 2.4
+COL_Y = YI - 1.4
+LID_SCREWS = [(x, sy * COL_Y) for x in (X_CH0 + COL_R - 0.4, -COL_R + 0.4) for sy in (-1, 1)]
 
 # --- cap ------------------------------------------------------------------------------------------
 CAP_W, CAP_OVER, BUMP = 1.6, 9.0, 0.3
@@ -127,10 +128,8 @@ def body():
                 Box(x1 - x0, 2 * hw, PAD, align=(Align.CENTER, Align.CENTER, Align.MIN))
         # columns for the lid's screws
         for x, y in LID_SCREWS:
-            with Locations((x, y, DECK_Z - 0.1)):
-                Cylinder(COL_R, ZT - DECK_Z + 0.1, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            with Locations((x, y + (1 if y > 0 else -1) * 1.0, DECK_Z - 0.1)):
-                Box(2 * COL_R, 2.0, ZT - DECK_Z + 0.1, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            with Locations((x, y, 0)):
+                Cylinder(COL_R, ZT, align=(Align.CENTER, Align.CENTER, Align.MIN))
             with Locations((x, y, ZT)):
                 Cylinder(enc.PILOT_D / 2, 6.0, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
         # wire groove from the switches under the spine and bar to the anchor, then up its side
@@ -140,9 +139,6 @@ def body():
         for x, y in ANC_SCREWS:
             with Locations((x, y, PAD)):
                 Cylinder(enc.PILOT_D / 2, PAD + 1.6, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
-        # undercut in the front wall for the lid's tab
-        with Locations((X_CH0 - TAB_L / 2, 0, ZT + 0.02)):
-            Box(TAB_L + 0.01, 2 * (YI - 3.0), TAB_H + C, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
         # front slot for the levers
         with Locations((X_FRONT + W / 2, 0, ZM)):
             Box(W + 1, 2 * (LEV_Y + LEV_T + SLOT_GAP), LEV_H + 2 * SLOT_GAP, mode=Mode.SUBTRACT)
@@ -161,9 +157,6 @@ def lid():
     with BuildPart() as p:
         with Locations((X_CH0 / 2, 0, ZT)):
             Box(-X_CH0 - 2 * C, 2 * YI - 2 * C, LID_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        # tab under the front wall's lip
-        with Locations((X_CH0 + C + 1.0 - (TAB_L + 1.0) / 2, 0, ZT + 0.01)):
-            Box(TAB_L + 1.0 - C, 2 * (YI - 3.0) - 2 * C, TAB_H, align=(Align.CENTER, Align.CENTER, Align.MAX))
         # ribs onto the board: one across its front end, one on each side of the USB-C socket
         with Locations((-PCB_L + 2.5, 0, ZT)):
             Box(2.0, PCB_W - 6.0, ZT - (BOARD_Z + PCB_T) - 0.1, align=(Align.CENTER, Align.CENTER, Align.MAX))

@@ -246,20 +246,21 @@ straight to D1 (dit), D2 (dah) and GND, the pins the jack uses, so the firmware 
 .venv/bin/python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
 ```
 
-**Status: first draft, 2026-12-06, not printed.** Body 68.0 × 32.4 × 18.1 mm, 80 mm long with the
-levers, 83.6 × 36.0 × 21.6 mm closed with the cap (the paddle block with the Modular is
+**Status: first draft, 2026-12-06, not printed.** Body 70.0 × 32.4 × 18.1 mm, 82 mm long with the
+levers, 85.6 × 36.0 × 21.6 mm closed with the cap (the paddle block with the Modular is
 142.6 × 38.8 × 33.0 mm).
 
 - **Shell:** the cell lies on the floor at the back, in a tunnel under a deck printed with the
   shell (a 21.3 mm bridge). It slides in from the paddle chamber before the levers go in. The XIAO
   sits on two rails on the deck, USB-C through the back wall; a window in the deck under the board
-  takes the cell's lead to the BAT pads. Two magnet pockets under the chamber.
+  takes the cell's lead to the BAT pads. Two pockets for 6 × 2 mm magnets in the underside, under
+  the chamber (metal tables, leg plates); the slots in the long sides are the cap's detent grooves.
 - **Levers:** the same principle as in the paddle block, one print with anchor, 1 mm flexure
   blades, bar and spine with two right-angle 6 × 6 tactile switches. At rest the levers are 1.5 mm
   off the buttons; the adjusting screw (2.2 × 6.5, countersunk, in a boss on each lever) closes that
   to 0.5 mm when fully in.
-- **Lid:** two screws at the back (columns on the solid strips beside the cell), a tab at the front
-  that slides under a lip in the front wall; two ribs hold the board down, reset hole, dot and dash
+- **Lid:** four countersunk 2.2 × 6.5 screws, one in each corner, as on the other cases; the front
+  columns stand outside the levers, in front of the adjusting screws. Two ribs hold the board down, reset hole, dot and dash
   over the levers.
 - **Cap** slides over the levers with two detent bumps. USB-C stays free, so it charges closed.
 
