@@ -1,13 +1,16 @@
 """BLE Paddle: a compact Bluetooth paddle with everything in one shell, no Modular, no plug.
 
 Draft 2026-12-06, not printed. XIAO nRF52840, the LP-552035 cell and a printed dual-lever paddle in
-one block. The switches are wired straight to D1 (dit), D2 (dah) and GND, the same pins the jack
+one block. The contacts are wired straight to D1 (dit), D2 (dah) and GND, the same pins the jack
 uses, so the BLE Key firmware runs unchanged.
 
 Layout, front (-x) to back (+x):
 - front: the paddle chamber. One printed part (`ble-key-paddle-compact-levers`): anchor, two levers
-  on 1 mm flexure blades, bar, centre spine with two standard 6 x 6 x 4.3 tactile switches lying on
-  their sides, back to back; each lever presses its switch through a 2.2 x 6.5 screw that sets the contact spacing.
+  on 1 mm flexure blades, bar, centre spine. Metal contacts, no switches (as on machined paddles):
+  each lever carries an M3 grub screw that sets the contact spacing (locked by a second, short grub
+  screw behind it, both set from outside through a hole in the side wall) and touches the M3 screw through the spine (head on one side, tip on the other).
+  Each contact has its wire soldered to an M3 nut that sits captive in a pocket: lever nuts = D1/D2,
+  spine nut = GND. The flexure blades are the springs.
 - back: the cell lies on the floor in a tunnel under a deck that is printed with the shell (a 24 mm
   bridge); the XIAO sits on the deck with its USB-C in the back wall. A window in the deck lets
   the cell's lead up to the BAT pads.
@@ -18,7 +21,8 @@ Layout, front (-x) to back (+x):
     python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
 
 Frame: x = 0 at the back wall's inside face, the paddle points to -x; z = 0 on the floor's top.
-Bought parts whose sizes are taken from the type's datasheet, not measured: SW_* (tactile switch), magnets.
+Bought parts whose sizes are taken from DIN dimensions, not measured: M3 screws, nuts (DIN 934), grub
+screws (DIN 913), magnets.
 """
 
 import sys
@@ -50,11 +54,18 @@ ZT = USB_TOP + 0.6                         # inside top = lid's underside
 Z1 = ZT + LID_T
 Z0 = -FLOOR
 
-# --- tactile switch: standard 6 x 6 x 4.3 THT (Omron B3F-1000 type; voelkner W26296), lying on its
-# side in the spine, button outwards; its four legs (6.5 x 4.5) are bent down into slots in the web
-SW_W, SW_H, SW_D, SW_BTN = 6.0, 6.0, 3.5, 0.8
-WEB = 1.0                                  # half the spine's web between the two switches
-LEG_X = 6.5 / 2                            # legs at +-3.25 along x from the switch centre
+# --- contacts (M3) ---------------------------------------------------------------------------------
+# GND: an M3 x 6 cheese head screw (DIN 912/ISO 7380 head 5.5 x 3) across the spine, head sunk into the
+# -y face, its nut captive inside near the +y face; head and tip stand 0.3/0.7 proud, so both contact
+# faces end at +-CONTACT. Signals: an M3 x 4 grub screw (DIN 913, flat point) in each lever, a captive
+# nut in the lever's boss, an M3 x 3 grub screw behind it as lock.
+M3_HOLE = 3.2                              # clearance (spine)
+M3_TAP = 2.6                               # grub screw thread cut into the lever's plastic
+NUT_AF, NUT_T = 5.5, 2.4
+NUT_SLOT_W, NUT_SLOT_T = NUT_AF + 0.25, NUT_T + 0.25
+HEAD_D, HEAD_H = 5.5, 3.0
+SP_HW, SP_C = 4.0, -0.2                    # spine half width and centre in y
+CONTACT = 4.5                              # both GND contact faces at y = +-4.5
 
 # --- paddle ---------------------------------------------------------------------------------------
 PAD = 0.8
@@ -62,9 +73,8 @@ ZI = PAD
 LEV_H = 11.0
 ZM = ZI + LEV_H / 2
 LEV_T = 3.0
-SPINE_Y = WEB + SW_D
-LEV_Y = WEB + SW_D + SW_BTN + 1.5          # lever's inner face: 1.5 mm to the button; the screw closes it to 0.5
-BOSS_R, BOSS_T = 2.6, 2.5
+LEV_Y = CONTACT + 1.5                      # lever's inner face: 1.5 mm to the GND contact; the grub screw closes it
+BOSS_W, BOSS_T = 6.5, 4.0                  # block on the lever's outside that holds the nut
 YI = LEV_Y + LEV_T + BOSS_T + 1.5          # inside half width (14.5)
 YO = YI + W
 X_ANC1 = -TUN_L - 0.5                      # anchor right in front of the tunnel
@@ -73,6 +83,7 @@ BLADE_T, BLADE_L = 1.0, 7.0
 X_LEV1 = X_ANC0 - BLADE_L
 X_SW = X_LEV1 - 8.0
 X_SP0, X_SP1 = X_SW - 4.0, X_SW + 4.0
+X_NUTG = X_SW                              # contacts all on one line across, at mid height
 X_CH0 = X_SP0 - 4.0                        # chamber's front end: room for the lid's front corner columns
 X_FRONT = X_CH0 - W
 LEV_OUT = 12.0
@@ -127,7 +138,7 @@ def body():
         with Locations((W / 2, 0, BOARD_Z + (enc.USB_Z0 + enc.USB_Z1) / 2)):
             Box(W + 1, enc.USB_W + 1.6, enc.USB_Z1 - enc.USB_Z0 + 1.6, mode=Mode.SUBTRACT)
         # floor pads under anchor, bar and spine
-        for x0, x1, hw in ((X_ANC0, X_ANC1, LEV_Y + LEV_T), (X_SP0, X_ANC0, BAR_Y), (X_SP0, X_SP1, SPINE_Y)):
+        for x0, x1, hw in ((X_ANC0, X_ANC1, LEV_Y + LEV_T), (X_SP0, X_ANC0, BAR_Y), (X_SP0, X_SP1, SP_HW + abs(SP_C))):
             with Locations(((x0 + x1) / 2, 0, 0)):
                 Box(x1 - x0, 2 * hw, PAD, align=(Align.CENTER, Align.CENTER, Align.MIN))
         # columns for the lid's screws
@@ -136,7 +147,7 @@ def body():
                 Cylinder(COL_R, ZT, align=(Align.CENTER, Align.CENTER, Align.MIN))
             with Locations((x, y, ZT)):
                 Cylinder(enc.PILOT_D / 2, 6.0, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
-        # wire groove from the switches under the spine and bar to the anchor, then up its side
+        # wire groove from the contacts under the spine and bar to the anchor, then up its side
         with Locations(((X_SP0 + X_ANC1) / 2, 0, PAD)):
             Box(X_ANC1 - X_SP0, 3.0, PAD + 1.0, align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.SUBTRACT)
         # from the groove's end, one branch to each side under the anchor, then up a slot in the front
@@ -159,6 +170,11 @@ def body():
         for sy in (-1, 1):
             with Locations((X_FRONT + CAP_OVER - 2.0, sy * YO, (Z0 + Z1) / 2)):
                 Box(1.2, 2 * (BUMP + 0.1), (Z1 - Z0) - 7.0, mode=Mode.SUBTRACT)
+        # access holes in the side walls in line with the grub screws: set and lock them from outside
+        # with a 1.5 mm hex key
+        for sy in (-1, 1):
+            with Locations(Location((X_SW, sy * (YI + W / 2), ZM), (90, 0, 0))):
+                Cylinder(1.75, W + 1.0, mode=Mode.SUBTRACT)
         # magnets from below
         for x, y in MAGNETS:
             with Locations((x, y, Z0)):
@@ -202,25 +218,29 @@ def paddle_part():
                 Box(BLADE_L + 0.1, BLADE_T, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
             with Locations(((X_TIP + X_LEV1) / 2, yc, ZI)):
                 Box(X_LEV1 - X_TIP, LEV_T, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-            with Locations(Location((X_SW, sy * (LEV_Y + LEV_T + BOSS_T / 2), ZM), (90, 0, 0))):
-                Cylinder(BOSS_R, BOSS_T)
+            with Locations((X_SW, sy * (LEV_Y + LEV_T + BOSS_T / 2), ZI)):
+                Box(BOSS_W, BOSS_T, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
         with Locations(((X_SP1 + X_ANC0) / 2, 0, ZI)):
             Box(X_ANC0 - X_SP1 + 0.1, 2 * BAR_Y, BAR_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        with Locations(((X_SP0 + X_SP1) / 2, 0, ZI)):
-            Box(X_SP1 - X_SP0, 2 * SPINE_Y, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        with Locations(((X_SP0 + X_SP1) / 2, SP_C, ZI)):
+            Box(X_SP1 - X_SP0, 2 * SP_HW, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        # GND screw across the spine: clearance hole, head counterbore in the -y face
+        with Locations(Location((X_SW, SP_C, ZM), (90, 0, 0))):
+            Cylinder(M3_HOLE / 2, 2 * SP_HW + 0.2, mode=Mode.SUBTRACT)
+        y_head = SP_C - SP_HW + (HEAD_H - 0.3)     # the head's underside
+        with Locations(Location((X_SW, (SP_C - SP_HW + y_head) / 2 - 0.1, ZM), (90, 0, 0))):
+            Cylinder(HEAD_D / 2 + 0.25, y_head - (SP_C - SP_HW) + 0.2, mode=Mode.SUBTRACT)
+        # its nut, captive in a slot open to the floor (the GND wire runs down into the groove)
+        y_nut = SP_C + SP_HW - 0.6 - NUT_T / 2
+        with Locations((X_SW, y_nut, ZI - 0.1)):
+            Box(NUT_SLOT_W, NUT_SLOT_T, ZM + 6.35 / 2 + 0.2 - ZI + 0.1, align=(Align.CENTER, Align.CENTER, Align.MIN),
+                mode=Mode.SUBTRACT)
         for sy in (-1, 1):
-            with Locations((X_SW, sy * (WEB + SW_D / 2 + 0.1), ZI - 0.1)):
-                Box(SW_W + 0.3, SW_D + 0.21, ZM + SW_H / 2 + 0.15 - ZI + 0.1,
-                    align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
-            # slots in the web for the legs, bent straight down into the floor's groove
-            for lx in (-LEG_X, LEG_X):
-                with Locations((X_SW + lx, sy * WEB / 2, ZI - 0.1)):
-                    Box(1.0, WEB + 0.02, ZM + 2.25 + 0.5 - ZI + 0.1, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
-            with Locations(Location((X_SW, sy * (LEV_Y + LEV_T / 2 + BOSS_T / 2), ZM), (90, 0, 0))):
-                Cylinder(enc.PILOT_D / 2, LEV_T + BOSS_T + 0.2, mode=Mode.SUBTRACT)
-            with Locations(Location((X_SW, sy * (LEV_Y + LEV_T + BOSS_T), ZM), (-90 * sy, 0, 0))):
-                Cone(enc.CSK_D / 2, enc.SCREW_D / 2 - 0.5, (enc.CSK_D - enc.SCREW_D) / 2 + 0.5,
-                     align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+            # grub screw thread through lever and boss, nut slot open to the top (wire goes up and back)
+            with Locations(Location((X_SW, sy * (LEV_Y + (LEV_T + BOSS_T) / 2), ZM), (90, 0, 0))):
+                Cylinder(M3_TAP / 2, LEV_T + BOSS_T + 0.2, mode=Mode.SUBTRACT)
+            with Locations((X_SW, sy * (LEV_Y + LEV_T + 0.4 + NUT_SLOT_T / 2), ZM - 6.35 / 2 - 0.2)):
+                Box(NUT_SLOT_W, NUT_SLOT_T, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
         for x, y in ANC_SCREWS:
             with Locations((x, y, ZI)):
                 Cylinder(enc.SCREW_D / 2, LEV_H, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
@@ -251,11 +271,20 @@ def cap():
 
 def stand_ins():
     with BuildPart() as sw:
+        # GND screw with head and nut, the grub screws at rest (tip 0.5 short of the contact), lever nuts
+        y_head = SP_C - SP_HW - 0.3
+        with Locations(Location((X_SW, y_head + HEAD_H / 2, ZM), (90, 0, 0))):
+            Cylinder(HEAD_D / 2, HEAD_H)
+        with Locations(Location((X_SW, (y_head + HEAD_H + CONTACT) / 2, ZM), (90, 0, 0))):
+            Cylinder(1.45, CONTACT - y_head - HEAD_H)
+        with Locations((X_SW, SP_C + SP_HW - 0.6 - NUT_T / 2, ZM)):
+            Box(NUT_AF, NUT_T, 6.35)
         for sy in (-1, 1):
-            with Locations((X_SW, sy * (WEB + SW_D / 2 + 0.1), ZM)):
-                Box(SW_W, SW_D, SW_H)
-            with Locations(Location((X_SW, sy * (WEB + 0.1 + SW_D + SW_BTN / 2), ZM), (90, 0, 0))):
-                Cylinder(1.75, SW_BTN)
+            y0 = sy * (CONTACT + 0.5)
+            with Locations(Location((X_SW, y0 + sy * 2.0, ZM), (90, 0, 0))):
+                Cylinder(1.45, 4.0)
+            with Locations((X_SW, sy * (LEV_Y + LEV_T + 0.4 + NUT_SLOT_T / 2), ZM)):
+                Box(NUT_AF, NUT_T, 6.35)
     with BuildPart() as cell:
         with Locations((-SLACK - CELL_L / 2, 0, 0)):
             Box(CELL_L, CELL_W, CELL_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -272,11 +301,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     b, l, pd, cp = body(), lid(), paddle_part(), cap()
     sw, cell, board = stand_ins()
-    a.check("compact", {"body": b, "lid": l, "levers": pd}, {"switches": sw, "cell": cell, "board": board})
+    a.check("compact", {"body": b, "lid": l, "levers": pd}, {"contacts": sw, "cell": cell, "board": board})
     a.check("compact-capped", {"cap": cp}, {"body": b, "lid": l, "levers": pd})
-    gap = (LEV_Y + LEV_T + BOSS_T - 6.5) - (WEB + 0.1 + SW_D + SW_BTN)
-    print(f"contact gap: {LEV_Y - (WEB + 0.1 + SW_D + SW_BTN):.2f} mm at rest without screw, "
-          f"{gap:.2f} mm with the screw fully in")
+    print(f"lever to GND contact: {LEV_Y - CONTACT:.2f} mm; the grub screw sets the gap (0.3-0.5 mm)")
     a.save(b, out, "ble-key-paddle-compact-body")
     a.save(l, out, "ble-key-paddle-compact-lid", flip=lambda s: s.rotate(Axis.X, 180))
     a.save(pd, out, "ble-key-paddle-compact-levers")

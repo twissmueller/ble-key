@@ -238,7 +238,7 @@ parts (Red Summit RF's homebrew one, needs firmware), a shorter plug than the NY
 ## BLE Paddle, compact (draft)
 
 `compact.py` builds the paddle as its own device, without the Modular and without a plug: XIAO
-nRF52840, LP-552035 cell and the printed dual-lever paddle in one shell. The switches are wired
+nRF52840, LP-552035 cell and the printed dual-lever paddle in one shell. The contacts are wired
 straight to D1 (dit), D2 (dah) and GND, the pins the jack uses, so the firmware stays the same.
 
 ```bash
@@ -246,8 +246,8 @@ straight to D1 (dit), D2 (dah) and GND, the pins the jack uses, so the firmware 
 .venv/bin/python compact.py --views   # also out/addons-views/paddle-compact-*.png (needs vtk)
 ```
 
-**Status: first draft, 2026-12-06, not printed.** Body 70.0 × 31.6 × 18.1 mm, 82 mm long with the
-levers, 85.6 × 35.2 × 21.6 mm closed with the cap (the paddle block with the Modular is
+**Status: first draft, 2026-12-06, not printed.** Body 70.0 × 33.0 × 18.1 mm, 82 mm long with the
+levers, 85.6 × 36.6 × 21.6 mm closed with the cap (the paddle block with the Modular is
 142.6 × 38.8 × 33.0 mm).
 
 - **Shell:** the cell lies on the floor at the back, in a tunnel under a deck printed with the
@@ -255,25 +255,28 @@ levers, 85.6 × 35.2 × 21.6 mm closed with the cap (the paddle block with the M
   sits on two rails on the deck, USB-C through the back wall; a window in the deck under the board
   takes the cell's lead to the BAT pads. Two pockets for 6 × 2 mm magnets in the underside, under
   the chamber (metal tables, leg plates); the slots in the long sides are the cap's detent grooves.
-- **Levers:** the same principle as in the paddle block, one print with anchor, 1 mm flexure
-  blades, bar and spine with two standard 6 × 6 × 4.3 mm THT tactile switches (Omron B3F-1000 type,
-  e.g. voelkner W26296), lying on their sides, buttons outwards, legs bent down through slots in
-  the spine's web into the floor groove. At rest the levers are 1.4 mm
-  off the buttons; the adjusting screw (2.2 × 6.5, countersunk, in a boss on each lever) closes that
-  to 0.4 mm when fully in.
+- **Levers:** one print with anchor, 1 mm flexure blades (the springs), bar and spine. No switches:
+  metal touches metal, as on machined paddles (Modern Morse puts an M2 contact screw in each arm,
+  locked by a set screw). An M3 × 6 cheese head screw goes across the spine, head sunk into one
+  face, tip 0.7 mm out of the other: both ends are the GND contact, at ±4.5 mm. Each lever carries
+  an M3 × 4 grub screw (DIN 913, flat point) pointing at it, cut into the plastic and through a
+  captive M3 nut in the lever's boss; an M3 × 3 grub screw behind it locks it. Lever to contact is
+  1.5 mm; the grub screw sets the gap (0.3–0.5 mm). Both are set from outside with a 1.5 mm hex key
+  through a Ø 3.5 hole in each side wall.
 - **Lid:** four countersunk 2.2 × 6.5 screws, one in each corner, as on the other cases; the front
-  columns stand outside the levers, in front of the adjusting screws. Two ribs hold the board down, reset hole, dot and dash
+  columns stand outside the levers, in front of the contact bosses. Two ribs hold the board down, reset hole, dot and dash
   over the levers.
 - **Cap** slides over the levers with two detent bumps. USB-C stays free, so it charges closed.
 
-**Wiring:** the levers carry no wire; they only press. The two tactile switches sit fixed in the
-spine between them. Each switch: one leg to GND, the other to D1 (left lever, dit) or D2 (right
-lever, dah); GND can loop from one switch to the other. The wires leave the switches downwards into
-a groove in the floor, run back under bar and anchor, split to both sides and go up through a slot
-in the front face of the deck block, beside the cell, onto the deck: D1 and D2 up the side with
-D0–D6, GND up the other. On the deck they run between the wall and the board's side rails to the
-pads. The cell's lead goes to the BAT pads through the deck window. View:
-`out/addons-views/paddle-compact-wiring-*.png`.
+**Wiring:** each wire is soldered to an M3 nut (tin the nut's side, flux) before the nut goes into
+its pocket; the thread carries the current to the screw. GND: the spine's nut, in a pocket open to
+the floor groove. D1 (left lever, dit) and D2 (right lever, dah): the nut in each lever's boss, in a
+pocket open to the top; that wire runs back along the top of the lever, makes a small loop over the
+flexure (thin silicone wire) and goes down beside the anchor into the groove. From the groove the
+wires split to both sides and go up through a slot in the front face of the deck block, beside the
+cell, onto the deck: D1 and D2 up the side with D0–D6, GND up the other, then between the wall and
+the board's side rails to the pads. The cell's lead goes to the BAT pads through the deck window.
+(`out/addons-views/paddle-compact-wiring-*.png` still shows the earlier switch version.)
 
-Open: switch size (`SW_*`), flexure feel, the deck's bridge, how the battery-sense dividers of
+Open: contact spacing and flexure feel, whether the plastic thread holds the grub screws, the deck's bridge, how the battery-sense dividers of
 `BATTERY.md` fit on the deck (not drawn yet), the board's hold-down without snap lips.

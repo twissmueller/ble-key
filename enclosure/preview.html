@@ -121,7 +121,7 @@ button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
         <label class="chk" id="l-tray"><input type="checkbox" id="c-tray" checked> Battery tray</label>
         <label class="chk" id="l-keys"><input type="checkbox" id="c-keys" checked> Foot keys</label>
         <label class="chk" id="l-modular"><input type="checkbox" id="c-modular" checked> BLE Key Modular</label>
-        <label class="chk" id="l-switches"><input type="checkbox" id="c-switches" checked> Switches</label>
+        <label class="chk" id="l-switches"><input type="checkbox" id="c-switches" checked> Switches / contacts</label>
         <label class="chk" id="l-plug"><input type="checkbox" id="c-plug" checked> Plug</label>
         <label class="chk" id="l-board"><input type="checkbox" id="c-board" checked> Board</label>
         <label class="chk" id="l-jack"><input type="checkbox" id="c-jack" checked> Connectors</label>
@@ -281,23 +281,25 @@ button.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
     },
     compact: {
       dir: 'paddle-compact-fdm',
-      dims: '70.0 × 31.6 × 18.1 mm · 82 long with the levers · draft, not printed yet',
+      dims: '70.0 × 33.0 × 18.1 mm · 82 long with the levers · draft, not printed yet',
       sub: 'BLE Paddle: XIAO nRF52840, LP-552035 cell and a printed dual-lever paddle in one shell, no Modular, no plug · left lever dit (D1), right lever dah (D2)',
-      parts: [['Shell', '70.0 × 31.6 × 16.5'], ['Lid', '1.6, four screws, one in each corner'], ['Levers', 'one print: anchor, 1 mm flexure blades, bar, spine'],
-              ['Lever', '3 thick, 11 high, 12 out of the front'], ['Cap', '85.6 × 35.2 × 21.6 closed'], ['Walls / floor', '2.0 / 2.0'], ['Fit clearance', '0.35']],
+      parts: [['Shell', '70.0 × 33.0 × 16.5'], ['Lid', '1.6, four screws, one in each corner'], ['Levers', 'one print: anchor, 1 mm flexure blades, bar, spine'],
+              ['Lever', '3 thick, 11 high, 12 out of the front'], ['Cap', '85.6 × 36.6 × 21.6 closed'], ['Walls / floor', '2.0 / 2.0'], ['Fit clearance', '0.35']],
       openingsTitle: 'Details',
       openings: [['Cell tunnel', '38.0 × 21.3 × 6.3 under a 1.6 deck (21.3 bridge)'], ['Deck window', 'under the BAT pads, for the lead and joints'],
-                 ['Switches', '2 × standard 6 × 6 × 4.3 THT (Omron B3F-1000 type, voelkner W26296), on their sides in the spine'], ['Contact gap', '1.4 at rest, 0.4 with the adjusting screw fully in'],
+                 ['Contacts', 'metal on metal: M3 grub screw in each lever against an M3 screw through the spine (GND)'], ['Contact gap', '1.5 from lever to GND; the grub screw sets it to 0.3–0.5'],
+                 ['Side holes', 'Ø 3.5, in line with the grub screws: set and lock them from outside (1.5 hex key)'],
                  ['USB-C', 'through the back wall, free with the cap on'], ['Reset hole', 'Ø 3.5 in the lid'], ['Magnets', '2 × Ø 6 × 2 pockets under the paddle'], ['Side slots', 'detent grooves for the cap']],
       heldTitle: 'How it is built',
-      held: "<p>Everything in one shell, wired straight: the switches go to D1, D2 and GND, the pins the jack uses, so the BLE Key firmware runs unchanged.</p><ul><li><b>The cell</b> lies on the floor at the back, in a tunnel under a deck that is printed with the shell. It slides in from the paddle chamber before the levers go in.</li><li><b>The XIAO</b> sits on two rails on the deck, USB-C in the back wall. A window in the deck lets the cell's lead up to the BAT pads. Two ribs on the lid press the board down.</li><li><b>The paddle</b> is one print: an anchor screwed to the floor, two levers on 1 mm flexure blades (no pivots, no bearings), a centre spine holding the two switches back to back. Each lever presses its switch through a countersunk 2.2 × 6.5 screw in a boss on its outer face: turning it sets the contact spacing.</li><li><b>The cap</b> (not shown) slides over the levers with two detent bumps; then the block is closed.</li></ul><p>Switch size and flexure feel are assumed. Print and try before relying on it.</p>",
+      held: "<p>Everything in one shell, wired straight to D1, D2 and GND, the pins the jack uses, so the BLE Key firmware runs unchanged.</p><ul><li><b>The cell</b> lies on the floor at the back, in a tunnel under a deck that is printed with the shell. It slides in from the paddle chamber before the levers go in.</li><li><b>The XIAO</b> sits on two rails on the deck, USB-C in the back wall. A window in the deck lets the cell's lead up to the BAT pads. Two ribs on the lid press the board down.</li><li><b>The paddle</b> is one print: an anchor screwed to the floor, two levers on 1 mm flexure blades (no pivots, no bearings, the blades are the springs) and a centre spine. No switches: as on machined paddles, metal touches metal. An M3 screw goes across the spine, head on one side, tip on the other: that is GND. Each lever carries an M3 grub screw pointing at it; turning it sets the contact spacing, a short second grub screw behind it locks it. Both are reached from outside through a hole in the side wall.</li><li><b>Wires</b> are soldered to M3 nuts before they go into their pockets: the spine's nut (GND, pocket open to the floor groove), and one nut in each lever's boss (D1 left, D2 right, pocket open to the top; the wire runs back along the lever with a small loop over the flexure).</li><li><b>The cap</b> (not shown) slides over the levers with two detent bumps; then the block is closed.</li></ul><p>Flexure feel and contact spacing are assumed. Print and try before relying on it.</p>",
       files: 'out/paddle-compact-fdm/ble-key-paddle-compact-body, -lid, -levers, -cap (.step, .stl)',
       process: 'PETG on an FDM printer: shell as it sits (the deck is a 21 mm bridge), lid top down, levers standing as they are, cap on its end; no supports.',
-      buy: ['Seeed XIAO nRF52840', 'LiPo LP-552035, 3.7 V 350 mAh, protected', '2 × tactile switch 6 × 6 × 4.3 mm THT (voelkner W26296)', '8 × countersunk self-tapping screw 2.2 × 6.5 (4 lid, 2 adjusting, 2 anchor)', 'Optional: 2 × magnet 6 × 2 mm'],
-      steps: ['Bend the switches\' legs down, push the switches sideways into the spine pockets, buttons outwards, legs through the web\'s slots, and solder wires to them: one leg of each to GND, the other to D1 (left, dit) and D2 (right, dah).',
+      buy: ['Seeed XIAO nRF52840', 'LiPo LP-552035, 3.7 V 350 mAh, protected', 'M3 × 6 cheese head screw (GND contact)', '2 × M3 × 4 grub screw, flat point (DIN 913), contacts', '2 × M3 × 3 grub screw (DIN 913), locks', '3 × M3 nut (DIN 934), soldered to the wires', '6 × countersunk self-tapping screw 2.2 × 6.5 (4 lid, 2 anchor)', 'Optional: 2 × magnet 6 × 2 mm'],
+      steps: ['Solder a wire to each of the three M3 nuts (tin the nut\'s side, a little flux). Push the GND nut up into the spine\'s pocket from below, wire down; turn the M3 × 6 screw in from the other side until its head sits in its recess. Drop the two lever nuts into the bosses from above.',
+              'Turn the M3 × 4 grub screws into the levers from outside until their tips are just short of the GND screw.',
               'Solder the cell to the BAT pads through the deck window and slide the cell into its tunnel from the front.',
-              'Lay the XIAO onto its rails, USB-C into the back wall, and route the switch wires along the floor groove.',
-              'Screw the paddle part to the floor, turn in the adjusting screws until the spacing feels right.',
+              'Lay the XIAO onto its rails, USB-C into the back wall. GND wire along the floor groove to a GND pad; lever wires back along the levers, a loop over each flexure, down beside the anchor into the groove: left to D1 (dit), right to D2 (dah).',
+              'Screw the paddle part to the floor. Through the side holes, set each grub screw with a 1.5 hex key to 0.3–0.5 mm, then turn the M3 × 3 lock screw in behind it.',
               'Put the lid on and fasten the four screws.'],
       names: ['base', 'lid', 'keys', 'switches', 'battery', 'board'],
     },
