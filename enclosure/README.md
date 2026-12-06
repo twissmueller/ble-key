@@ -197,3 +197,40 @@ the lid top down, both without supports.
 the screw of the BLE Key cases, for every lid, cap and cover; and M6 hex bolts (DIN 933) for the
 pedal's hinges, from the same M6/M8 set as the IC-705 mount in `~/projects/prints`, with self-locking
 M6 nuts (DIN 985). No M3.
+
+## Paddle block (draft)
+
+`paddle.py` builds a closed block for portable CW: the Modular with its battery tray, a printed
+dual-lever paddle in front of it and a protective shell round all of it. The idea comes from the
+open, printed portable paddles on Red Summit RF (K6ARK flexure paddle, KM4CFT magnetic kit); the
+design is our own. Like the add-ons it connects only through the jack (Rean NYS231, tip = dit,
+ring = dah), so the Modular can still come out and drive any other key.
+
+```bash
+.venv/bin/python paddle.py           # out/paddle-fdm/
+.venv/bin/python paddle.py --views   # also out/addons-views/paddle-*.png (needs vtk)
+```
+
+**Status: first draft, 2026-12-06, not printed.** Body 122.3 × 35.2 × 29.5 mm, 136 mm with the
+levers, 142.6 × 38.8 × 33.0 mm closed with both caps.
+
+- **Body:** the shell. The Modular slides in from the back, jack first, onto the fixed plug (same
+  cradle as the hand switch). In front of the plug the paddle chamber; both are open to the top and
+  closed by one flush **lid** (four countersunk 2.2 × 6.5) whose tongue holds the plug down. Reset
+  hole over the Modular's, four pockets for 6 × 2 mm magnets in the underside (metal tables, leg
+  plates), detent grooves for the caps.
+- **Levers:** one print (`ble-key-paddle-levers`): an anchor screwed to the chamber floor, two
+  levers on 1 mm flexure blades (no pivots), a low bar and a centre spine that holds two
+  right-angle 6 × 6 mm tactile switches back to back. Each lever presses its switch through a
+  countersunk 2.2 × 6.5 screw in a boss on its outer face: screwed fully in, the contact gap is
+  0.8 mm; backing it out opens it. Everything stands on the bed, prints without supports. The
+  switches' pins go down into a groove in the chamber floor, which runs into the plug's wire slot.
+- **Front cap** slides over the levers for transport, **back cap** over the USB end; both click
+  into the grooves with two small bumps. The back cap is open for USB-C, so the block charges
+  closed. With both caps on, nothing sticks out.
+
+To check on the real parts: the switch's size (`SW_*`, assumed), the flexure stiffness (1 mm PETG,
+`BLADE_T`), the caps' detent (`BUMP`), the magnets. Ideas not in this draft: magnetic return
+instead of the switch's own spring (KM4CFT, PY2AGO), a force-sensing pressure paddle with no moving
+parts (Red Summit RF's homebrew one, needs firmware), a shorter plug than the NYS231 (saves about
+15 mm of length).
