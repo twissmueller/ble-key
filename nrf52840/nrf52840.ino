@@ -225,6 +225,7 @@ void sleepUntilKeyPress() {
 // The callbacks run in Bluefruit's callback task; they only record what happened, and loop()
 // does the logging, so the USB serial is only ever written from one task.
 volatile uint32_t connectedAtMs = 0;      // for the one-off parameter log in loop()
+volatile uint32_t linkUpAtMs = 0;         // for the listener watchdog in loop(), 0 = no link
 volatile bool     connectSeen = false;
 volatile int      disconnectReason = -1;
 
@@ -240,12 +241,14 @@ void logConnParams(const char* when) {
 void onConnect(uint16_t connHandle) {
   Bluefruit.Connection(connHandle)->requestConnectionParameter(CONN_INTERVAL_MIN, CONN_LATENCY, CONN_TIMEOUT);
   connectedAtMs = millis();
+  linkUpAtMs = connectedAtMs ? connectedAtMs : 1;
   connectSeen = true;
 }
 
 // Bluefruit re-advertises on its own after a disconnect (restartOnDisconnect), so the app can
 // reconnect without power-cycling the board.
 void onDisconnect(uint16_t connHandle, uint8_t reason) {
+  linkUpAtMs = 0;
   disconnectReason = reason;
 }
 
@@ -367,6 +370,18 @@ void loop() {
   if (disconnectReason >= 0) {
     logf("[paddle] central disconnected (reason 0x%02x) — re-advertising\n", disconnectReason);
     disconnectReason = -1;
+  }
+  // Listener watchdog: a link on which nobody subscribes to the keying stream is of no use,
+  // and while it stands the key does not advertise, so no app can find it. That happens when
+  // the phone's Bluetooth stack keeps a link alive after the app that made it was killed.
+  // The app subscribes within a second or two of connecting; after NO_LISTENER_MS without a
+  // subscription the key drops the link itself and re-advertises (restartOnDisconnect).
+  if (linkUpAtMs && Bluefruit.connected() && evtChar.notifyEnabled()) {
+    linkUpAtMs = now ? now : 1;                     // listened to: restart the clock
+  } else if (linkUpAtMs && (now - linkUpAtMs) >= NO_LISTENER_MS) {
+    linkUpAtMs = 0;
+    logf("[paddle] link without listener for %lu s — disconnecting\n", NO_LISTENER_MS / 1000);
+    if (Bluefruit.connected()) Bluefruit.disconnect(Bluefruit.connHandle());
   }
   // Log the negotiated link parameters once, a few seconds after the connect (the central
   // answers the update request asynchronously).

@@ -285,6 +285,8 @@ void releaseSleepHolds() {
 // restart) without power-cycling the board. NimBLE stops advertising once connected and does
 // not resume on its own.
 volatile uint32_t connectedAtMs = 0;      // for the one-off parameter log in loop()
+volatile uint32_t linkUpAtMs = 0;         // for the listener watchdog in loop(), 0 = no link
+volatile bool     listened = false;       // the central subscribed to the keying stream
 
 void logConnParams(const char* when) {
   NimBLEServer* server = NimBLEDevice::getServer();
@@ -301,10 +303,21 @@ class ServerCallbacks : public NimBLEServerCallbacks {
     pServer->updateConnParams(connInfo.getConnHandle(), CONN_INTERVAL_MIN, CONN_INTERVAL_MAX,
                               CONN_LATENCY, CONN_TIMEOUT);
     connectedAtMs = millis();
+    listened = false;
+    linkUpAtMs = connectedAtMs ? connectedAtMs : 1;
   }
   void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
+    linkUpAtMs = 0;
+    listened = false;
     Serial.printf("[paddle] central disconnected (reason %d) — re-advertising\n", reason);
     NimBLEDevice::startAdvertising();
+  }
+};
+
+// subValue: 0 = unsubscribed, 1 = notifications, 2 = indications, 3 = both.
+class EvtCallbacks : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic* chr, NimBLEConnInfo& connInfo, uint16_t subValue) override {
+    listened = subValue != 0;
   }
 };
 
@@ -364,6 +377,7 @@ void setup() {
   server->setCallbacks(new ServerCallbacks());
   NimBLEService* svc    = server->createService(SVC_UUID);
   evtChar = svc->createCharacteristic(CHR_UUID, NIMBLE_PROPERTY::NOTIFY);
+  evtChar->setCallbacks(new EvtCallbacks());
   svc->start();
 
 #if BATTERY_MOD
@@ -427,6 +441,19 @@ void loop() {
                   : usbPowered() ? "on USB, idle sleep off" : "on the cell",
                   powerStateName(powerState));
 #endif
+  }
+  // Listener watchdog: a link on which nobody subscribes to the keying stream is of no use,
+  // and while it stands the key does not advertise, so no app can find it. That happens when
+  // the phone's Bluetooth stack keeps a link alive after the app that made it was killed.
+  // The app subscribes within a second or two of connecting; after NO_LISTENER_MS without a
+  // subscription the key drops the link itself and re-advertises (onDisconnect).
+  if (linkUpAtMs && listened) {
+    linkUpAtMs = now ? now : 1;                     // listened to: restart the clock
+  } else if (linkUpAtMs && (now - linkUpAtMs) >= NO_LISTENER_MS) {
+    linkUpAtMs = 0;
+    Serial.printf("[paddle] link without listener for %lu s — disconnecting\n", NO_LISTENER_MS / 1000);
+    NimBLEServer* server = NimBLEDevice::getServer();
+    if (server && server->getConnectedCount()) server->disconnect(server->getPeerInfo(0).getConnHandle());
   }
   // Log the negotiated link parameters once, a few seconds after the connect (the central
   // answers the update request asynchronously).

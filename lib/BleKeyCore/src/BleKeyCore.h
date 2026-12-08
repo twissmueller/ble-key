@@ -40,6 +40,9 @@ const uint16_t CONN_INTERVAL_MIN = 12;    // × 1.25 ms = 15 ms
 const uint16_t CONN_INTERVAL_MAX = 24;    // × 1.25 ms = 30 ms
 const uint16_t CONN_LATENCY      = 0;
 const uint16_t CONN_TIMEOUT      = 400;   // × 10 ms = 4 s
+// A link on which the keying characteristic stays unsubscribed this long is dropped by the key,
+// which then advertises again (see the listener watchdog in the sketches).
+const uint32_t NO_LISTENER_MS    = 10000;
 
 // ---- Debounce ----
 // Report a paddle edge only after the reading is stable this long. Well below the
